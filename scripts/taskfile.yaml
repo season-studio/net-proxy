@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+dotenv: ['{{.TASKFILE_DIR}}.env', '.env']
+
+includes:
+  general:
+    taskfile: general.yaml
+
+tasks:
+  build:
+    desc: Build Net-Proxy
+    vars:
+      TARGET_VERSION: 1.0.0
+      TIME_STAMP:
+        sh: |
+          {{if eq .OS "Windows_NT"}}
+            go run "{{.TASKFILE_DIR}}\\..\\scripts\\generate.go" --time-stamp
+          {{else}}
+            go run "{{.TASKFILE_DIR}}/../scripts/generate.go" --time-stamp
+          {{end}}
+      TARGET_DIR: 
+        sh: |
+          {{if eq .OS "Windows_NT"}}
+            echo "{{.TASKFILE_DIR}}\\..\\.dist"
+          {{else}}
+            echo "{{.TASKFILE_DIR}}/../.dist"
+          {{end}}
+    cmds:
+      - task: general:build
+        vars:
+          TARGET_NAME: net-proxy
+          TARGET_DIR: "{{.TARGET_DIR}}"
+          #GOOS: linux
+          #GOARCH: arm64
+          PROJ_DIR: '{{.TASKFILE_DIR}}/..'
+          CGO_ENABLED: '0'
+          EXLD_FLAGS: '-X ''github.com/season-studio/net-proxy/common.Version={{.TARGET_VERSION}}'' -X ''github.com/season-studio/net-proxy/common.BuildTimeStamp={{.TIME_STAMP}}'''
+    silent: true

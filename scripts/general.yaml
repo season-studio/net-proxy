@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  # 项目名称
+  TARGET_NAME: app
+  # 构建输出目录
+  TARGET_DIR: ./.dist
+  # 构建工程目录
+  PROJ_DIR: '{{.TASKFILE_DIR}}'
+  # 自定义构建参数
+  EXBUILD_FLAGS:
+  # 自定义的链接标签
+  EXLD_FLAGS:
+  # 目标系统
+  GOOS: "windows"
+  # 目标CPU架构
+  GOARCH: "amd64"
+  # CGO使能标志
+  CGO_ENABLED: '0'
+  # 自定义CC工具链路径
+  CC:
+  # 构建LIB的标志
+  BUILD_LIB: false
+
+tasks:
+  build:
+    desc: build a go project
+    env:
+      GOOS: '{{.GOOS | default "windows"}}'
+      GOARCH: '{{.GOARCH | default "amd64"}}'
+      CGO_ENABLED: '{{.CGO_ENABLED | default "0"}}'
+      CC: '{{.CC | default ""}}'
+    vars:
+      _EXTNAME: '{{if .BUILD_LIB}}{{if eq .GOOS "windows"}}.dll{{else}}.so{{end}}{{else}}{{if eq .GOOS "windows"}}.exe{{else}}{{end}}{{end}}'
+      _LIBFLAG: '{{if .BUILD_LIB}}-buildmode=c-shared{{else}}{{end}}'
+      _TARGETFILENAME: '{{.TARGET_NAME}}-{{.GOOS}}-{{.GOARCH}}{{._EXTNAME}}'
+      _TARGETFILE: 
+        sh: |
+          {{if eq .OS "Windows_NT"}}
+            echo "{{.TARGET_DIR}}\{{._TARGETFILENAME}}"
+          {{else}}
+            echo "{{.TARGET_DIR}}/{{._TARGETFILENAME}}"
+          {{end}}
+    cmds:
+      # - cmd /c 'echo %GOOS%-%GOARCH%-%CGO_ENABLED%'
+      - echo "USING CC as {{.CC}}"
+      - echo "Target is {{._TARGETFILE}}"
+      - go build -trimpath -ldflags="-s -w {{.EXLD_FLAGS}}" {{._LIBFLAG}} {{.EXBUILD_FLAGS}} -o "{{._TARGETFILE}}" "{{.PROJ_DIR}}"
+    silent: true

@@ -1,0 +1,27 @@
+# Go 构建产物
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go 测试产物
+*.test
+
+# Go 覆盖率文件
+*.out
+
+# IDE/编辑器配置
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 手动添加
+/.dist
+/test.yaml
+/大模型集中代理.lnk
